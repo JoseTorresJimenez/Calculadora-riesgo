@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
+import * as Sentry from '@sentry/react';
 
 interface RiskLevel {
   name: string;
@@ -21,6 +22,34 @@ const impactLevels: RiskLevel[] = [
   { name: 'Alto', value: 4 },
   { name: 'Muy alto', value: 5 }
 ];
+
+// Add this button component to your app to test Sentry's error tracking
+function ErrorButton() {
+  return (
+    <button
+      onClick={() => {
+        // Send a log before throwing the error
+        Sentry.logger.info('User triggered test error', {
+          action: 'test_error_button_click',
+        });
+        throw new Error('This is your first error!');
+      }}
+      className="error-test-button"
+      style={{
+        backgroundColor: '#e74c3c',
+        color: 'white',
+        border: 'none',
+        padding: '8px 16px',
+        borderRadius: '4px',
+        cursor: 'pointer',
+        fontSize: '12px',
+        margin: '5px'
+      }}
+    >
+      Break the world
+    </button>
+  );
+}
 
 function App() {
   const [probability, setProbability] = useState<number>(1);
@@ -171,6 +200,11 @@ function App() {
       >
         {isDarkMode ? '☀️' : '🌙'}
       </button>
+
+      {/* Botón de prueba de Sentry */}
+      <div style={{ position: 'fixed', bottom: '20px', left: '20px' }}>
+        <ErrorButton />
+      </div>
     </div>
   )
 }
